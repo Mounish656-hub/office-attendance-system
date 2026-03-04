@@ -1,0 +1,127 @@
+start the mongodb - in powershell using the command "net start MongoDB"
+start the backend server - in powershell using the command "node server.js"
+
+To test the back end api, follow the below steps.
+
+----------------------------------------------------
+Register an Admin User
+Invoke-RestMethod -Uri "http://localhost:5000/auth/register" `
+  -Method POST `
+  -Headers @{"Content-Type"="application/json"} `
+  -Body '{"name":"Admin User","email":"admin@example.com","password":"AdminPass123","role":"Admin"}'
+
+Login as Admin:
+$adminLogin = Invoke-RestMethod -Uri "http://localhost:5000/auth/login" `
+  -Method POST `
+  -Headers @{"Content-Type"="application/json"} `
+  -Body '{"email":"admin@example.com","password":"AdminPass123"}'
+
+$adminToken = $adminLogin.token
+$adminToken
+
+-------------------------------------------------------------
+
+Step 1: Login API (Get JWT Token)
+$loginResponse = Invoke-RestMethod -Uri "http://localhost:5000/auth/login" `
+  -Method POST `
+  -Headers @{"Content-Type"="application/json"} `
+  -Body '{"email":"test@example.com","password":"Password123"}'
+
+$token = $loginResponse.token
+$token
+
+Step 2: Attendance API (Mark Attendance)
+Invoke-RestMethod -Uri "http://localhost:5000/attendance/mark" `
+  -Method POST `
+  -Headers @{Authorization="Bearer $token"; "Content-Type"="application/json"} `
+  -Body '{"status":"present"}'
+
+Step 3: Test Attendance History API
+Invoke-RestMethod -Uri "http://localhost:5000/attendance/history" `
+  -Method GET `
+  -Headers @{Authorization="Bearer $token"}
+
+Step 4: Test Leave APIs in PowerShell
+Apply Leave:
+Invoke-RestMethod -Uri "http://localhost:5000/leave/apply" `
+  -Method POST `
+  -Headers @{Authorization="Bearer $token"; "Content-Type"="application/json"} `
+  -Body '{"type":"sick","startDate":"2026-03-05","endDate":"2026-03-06","reason":"Fever"}'
+
+View Leave History
+Invoke-RestMethod -Uri "http://localhost:5000/leave/history" `
+  -Method GET `
+  -Headers @{Authorization="Bearer $token"}
+
+Cancel Leave
+Invoke-RestMethod -Uri "http://localhost:5000/leave/<leaveId>/cancel" `
+  -Method PUT `
+  -Headers @{Authorization="Bearer $token"}
+
+Step 5: Test Admin APIs in PowerShell
+View Pending Leaves
+Invoke-RestMethod -Uri "http://localhost:5000/admin/leaves" `
+  -Method GET `
+  -Headers @{Authorization="Bearer $token"}
+
+Approve Leave
+Invoke-RestMethod -Uri "http://localhost:5000/admin/leaves/<leaveId>/approve" `
+  -Method PUT `
+  -Headers @{Authorization="Bearer $token"}
+
+Reject Leave
+Invoke-RestMethod -Uri "http://localhost:5000/admin/leaves/<leaveId>/reject" `
+  -Method PUT `
+  -Headers @{Authorization="Bearer $token"}
+
+
+=========================================================
+
+Completed Parts
+
+Backend Setup:
+Express server (server.js) created and running.
+MongoDB connection established with Mongoose.
+.env configuration for MONGO_URI, PORT, and JWT_SECRET.
+
+Authentication Module
+Register API (POST /auth/register) → working, creates new users.
+Login API (POST /auth/login) → working, generates JWT token.
+JWT middleware integrated to protect routes.
+
+Attendance Module
+Attendance Model (Attendance.js) → created with user, date, status.
+Mark Attendance API (POST /attendance/mark) → working, saves attendance record.
+Attendance History API (GET /attendance/history) → working, retrieves records for logged‑in user.
+
+Leave Management
+Model for leave requests (fields: user, type, startDate, endDate, reason, status).
+API endpoints:
+POST /leave/apply → employee applies for leave.
+GET /leave/history → employee views their leave requests.
+PUT /leave/:id/cancel → cancel a pending leave.
+
+Admin Approval Module
+Admin APIs for approving/rejecting leave:
+GET /admin/leaves → view all pending leave requests.
+PUT /admin/leaves/:id/approve
+PUT /admin/leaves/:id/reject
+
+=========================================================
+⏳ Pending Parts
+
+Frontend Integration (Forms & UI)
+Employee UI: Register, Login, Mark Attendance, Apply Leave, View History.
+Admin UI: Approve/Reject leave, View attendance reports.
+
+Reports & Dashboard
+Attendance summary (e.g., monthly report).
+Leave statistics per employee.
+Export options (CSV/Excel).
+
+=============================================================
+📅 Suggested Plan for Pending Items
+Day 1: Build Leave model + APIs (apply, history, cancel).
+Day 2: Build Admin approval APIs (approve, reject, view pending).
+Day 3: Start frontend forms for employee (login, attendance, leave).
+Day 4: Add admin dashboard + reporting endpoints.
