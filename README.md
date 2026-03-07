@@ -10,6 +10,10 @@ This project demonstrates authentication, role-based access control, and CRUD AP
 
 ---
 
+# Run Mongodb
+net start MongoDB
+
+---------------------------
 ## 🚀 Features
 - **Authentication**
   - Register new users (Employee/Admin)
