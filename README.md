@@ -211,7 +211,7 @@ Invoke-RestMethod -Uri "http://localhost:5000/admin/leaves/<leaveId>/reject" `
 
 ---
 
-## ⏳ Pending Features
+## ⏳ Pending Features to update in Readme file
 - **Frontend Integration** (React forms for employees + admin dashboard)
 - **Reports & Dashboard** (attendance summaries, leave statistics, exports)
 - **Validation & Error Handling** (prevent overlapping leaves, better messages)
